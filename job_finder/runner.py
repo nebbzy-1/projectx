@@ -67,7 +67,14 @@ def run_initial_import(
         for location in config["locations"]:
             for site, quota in quotas.items():
                 try:
-                    batch = search_jobs(config, title, location, quota, hours_old=None, sites=[site])
+                    batch = search_jobs(
+                        config,
+                        title,
+                        location,
+                        quota,
+                        hours_old=int(config.get("hours_old", 720)),
+                        sites=[site],
+                    )
                     new_count, existing_count = upsert_jobs(connection, batch.jobs)
                     found += len(batch.jobs)
                     added += new_count
@@ -96,7 +103,7 @@ def run_daily_search(connection: sqlite3.Connection, config: dict) -> RunSummary
                         title,
                         location,
                         per_site=int(config["results_per_site"][site]),
-                        hours_old=int(config.get("hours_old", 24)),
+                        hours_old=int(config.get("hours_old", 720)),
                         sites=[site],
                     )
                     new_count, existing_count = upsert_jobs(connection, batch.jobs)
@@ -140,7 +147,7 @@ def run_listing_search(
         connection, INITIAL_IMPORT_KEY
     )
     hours_old = max(
-        max(1, int(config.get("hours_old", 24))),
+        max(1, int(config.get("hours_old", 720))),
         _hours_since(baseline, datetime.now(timezone.utc)),
     )
     result = ListingSearchSummary(

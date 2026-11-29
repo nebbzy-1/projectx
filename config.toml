@@ -9,7 +9,7 @@ locations = [
 ]
 sites = ["indeed", "glassdoor"]
 results_per_site = { indeed = 25, glassdoor = 25 }
-hours_old = 24
+hours_old = 720
 country_indeed = "Australia"
 # Check listings caps a combined Indeed/Glassdoor refresh at this many requested results.
 check_results_total = 1500
